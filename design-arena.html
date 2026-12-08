@@ -1,0 +1,856 @@
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jean Pierre Fabrice Ondoa Tsya — Digital Banking Support</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{ --navy:#071B2E; --navy2:#0C2C4A; --navy3:#102F4D; --gold:#C6A15B; --gold2:#EACD8E; --gold-dim:rgba(198,161,91,.18); --emerald:#0EB47F; --emerald-dark:#0A8A61; --bg:#F4F6FA; --card:#FFFFFF; --ink:#0E1E33; --muted:#5D6F89; --line:#E3E9F2; --dark:#060F1E; --radius:18px; --shadow:0 20px 60px rgba(7,27,46,.12); --shadow-dark:0 25px 70px rgba(0,0,0,.45);}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:'Fraunces',serif;letter-spacing:-.02em;line-height:1.1}
+a{text-decoration:none;color:inherit}
+img{max-width:100%;display:block}
+.container{width:min(1200px,92%);margin:0 auto}
+::selection{background:var(--gold);color:#071B2E}
+/* loader */
+#loader{position:fixed;inset:0;background:#060F1E;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;transition:opacity .6s,visibility .6s}
+#loader.hide{opacity:0;visibility:hidden}
+.loader-mark{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,var(--gold2),var(--gold));display:grid;place-items:center;font-family:'Fraunces';font-weight:700;font-size:28px;color:#071B2E;animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.loader-bar{width:180px;height:3px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
+.loader-bar span{display:block;height:100%;width:40%;background:var(--gold2);border-radius:99px;animation:load 1s infinite linear}
+@keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(450%)}}
+#loader p{color:#9AB0C8;font-size:13px;letter-spacing:.18em;text-transform:uppercase}
+/* topbar */
+.topbar{background:#060F1E;color:#CBD7E8;font-size:12.5px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);position:relative;z-index:60}
+.topbar .container{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar a:hover{color:var(--gold2)}
+.topbar-left,.topbar-right{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.topbar i{color:var(--gold2);margin-right:6px}
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-avatar{width:46px;height:46px;border-radius:14px;overflow:hidden;border:2px solid var(--gold);flex-shrink:0}
+.brand-avatar img{width:100%;height:100%;object-fit:cover}
+.brand-name{line-height:1.1}
+.brand-name strong{font-size:14px;display:block}
+.brand-name span{font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.nav-links{display:flex;gap:6px;align-items:center}
+.nav-links a{padding:9px 14px;border-radius:99px;font-size:14px;font-weight:600;color:#33465F;transition:.25s}
+.nav-links a:hover{background:#EEF2F8;color:var(--navy)}
+.nav-links a.active{background:var(--navy);color:#fff}
+.nav-actions{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:99px;font-weight:800;font-size:14px;border:1px solid transparent;cursor:pointer;transition:.25s;white-space:nowrap}
+.btn:disabled{opacity:.75;cursor:wait}
+.btn-gold{background:linear-gradient(135deg,#EBD09A,#C6A15B);color:#0A1D33;box-shadow:0 10px 25px rgba(198,161,91,.35)}
+.btn-gold:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 16px 32px rgba(198,161,91,.45)}
+.btn-dark{background:var(--navy);color:#fff}
+.btn-dark:hover{background:#0E2E52;transform:translateY(-2px)}
+.btn-ghost{background:#fff;border-color:var(--line);color:var(--navy)}
+.btn-ghost:hover{border-color:var(--navy)}
+.btn-sm{padding:9px 16px;font-size:13px}
+.lang-toggle{display:flex;background:#EDF1F7;border-radius:99px;padding:3px;border:1px solid var(--line)}
+.lang-toggle button{border:0;background:transparent;padding:7px 13px;border-radius:99px;font-weight:800;font-size:12px;cursor:pointer;color:var(--muted)}
+.lang-toggle button.active{background:var(--navy);color:#fff}
+.burger{display:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:18px}
+/* hero */
+.hero{background:radial-gradient(900px 500px at 85% 15%,rgba(198,161,91,.28),transparent 60%),radial-gradient(700px 500px at 10% 90%,rgba(14,180,127,.22),transparent 60%),linear-gradient(180deg,#081A2F 0%,#0B2745 60%,#0B2745 100%);color:#EAF0F8;position:relative;overflow:hidden;padding:56px 0 0}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(800px 500px at 50% 20%,black,transparent 75%)}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center;padding:20px 0 60px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);padding:8px 14px;border-radius:99px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--gold2)}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:#22E0A1;box-shadow:0 0 0 6px rgba(34,224,161,.18);animation:blink 1.8s infinite}
+@keyframes blink{50%{box-shadow:0 0 0 2px rgba(34,224,161,.18)}}
+.hero h1{font-size:clamp(36px,5vw,62px);margin:18px 0 8px;color:#fff}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,#F3DC9E,#C6A15B);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-role{font-size:18px;color:#CBD7E8;font-weight:600}
+.hero-role b{color:var(--gold2)}
+.hero-desc{margin:18px 0;color:#B9C9DE;max-width:560px;font-size:15.8px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}
+.hero-meta{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px;max-width:560px}
+.meta-chip{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;font-size:13.5px}
+.meta-chip i{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:rgba(198,161,91,.2);color:var(--gold2);flex-shrink:0}
+/* hero photo */
+.photo-wrap{position:relative;display:flex;justify-content:center}
+.photo-frame{position:relative;width:min(380px,100%);border-radius:28px;padding:14px;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.18);box-shadow:var(--shadow-dark)}
+.photo-frame::after{content:"";position:absolute;inset:-18px;border:1px dashed rgba(234,205,142,.45);border-radius:36px;pointer-events:none}
+.photo-frame img{width:100%;height:480px;object-fit:cover;object-position:top center;border-radius:18px;background:#0A1E36}
+.photo-badge-top{position:absolute;top:26px;left:-18px;background:#fff;color:var(--navy);border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:var(--shadow);font-size:13px;font-weight:800}
+.photo-badge-top i{background:var(--emerald);color:#fff;width:32px;height:32px;display:grid;place-items:center;border-radius:10px}
+.float-card{position:absolute;background:rgba(255,255,255,.97);color:var(--navy);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.fc1{bottom:110px;right:-10px}
+.fc2{bottom:28px;left:-8px;animation-delay:1.2s}
+.float-card strong{font-size:20px;display:block;line-height:1}
+.float-card small{color:var(--muted);font-weight:700;font-size:12px}
+.float-ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;flex-shrink:0}
+.hero-stats{position:relative;border-top:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+.hero-stats .container{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.hstat{padding:22px 18px;border-left:1px solid rgba(255,255,255,.1);display:flex;gap:14px;align-items:center}
+.hstat:first-child{border-left:0}
+.hstat strong{font-family:'Fraunces';font-size:30px;color:#fff;line-height:1}
+.hstat span{font-size:12.5px;color:#9AB0C8;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+/* sections */
+section{padding:76px 0}
+.sec-head{max-width:720px;margin-bottom:36px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--emerald-dark);background:#DFF7ED;border:1px solid #B9E9D3;padding:7px 14px;border-radius:99px;margin-bottom:14px}
+.kicker.gold{color:#7A5E25;background:#FBF1D9;border-color:#EAD9A8}
+.sec-head h2{font-size:clamp(28px,3.6vw,44px);color:var(--navy)}
+.sec-head p{color:var(--muted);margin-top:10px;font-size:16px}
+/* profile layout */
+.profile-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 30px rgba(7,27,46,.06)}
+.pad{padding:28px}
+.profile-text p{color:#33465F;margin-bottom:14px;font-size:15.5px}
+.profile-text p b{color:var(--navy)}
+.info-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.info-item{background:#F7F9FC;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13.5px}
+.info-item small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted);margin-bottom:4px}
+.info-item strong{color:var(--navy)}
+.copy-btn{margin-left:8px;border:0;background:#EAF0F8;border-radius:8px;padding:4px 8px;cursor:pointer;font-size:12px;color:var(--navy)}
+.copy-btn:hover{background:var(--navy);color:#fff}
+/* qualifications */
+.qual-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.qual{display:flex;gap:10px;align-items:center;background:#0E2744;color:#EAF0F8;border-radius:14px;padding:12px 14px;font-size:13.5px;font-weight:600;border:1px solid rgba(255,255,255,.08);transition:.25s;cursor:default}
+.qual i{color:var(--gold2)}
+.qual:hover{transform:translateY(-3px);background:#123458;border-color:rgba(198,161,91,.5)}
+/* experience */
+.exp-filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.filter-btn{border:1px solid var(--line);background:#fff;padding:10px 18px;border-radius:99px;font-weight:700;font-size:13.5px;cursor:pointer;color:var(--muted)}
+.filter-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.timeline{position:relative;padding-left:34px}
+.timeline::before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--gold),var(--emerald))}
+.exp-card{position:relative;margin-bottom:18px;overflow:hidden;transition:.3s}
+.exp-card::before{content:"";position:absolute;left:-28px;top:28px;width:16px;height:16px;border-radius:50%;background:var(--gold);border:4px solid #fff;box-shadow:0 0 0 3px var(--gold);z-index:1}
+.exp-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;cursor:pointer;padding:26px 26px 22px}
+.exp-top:hover{background:#F8FAFD}
+.exp-company{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--emerald-dark)}
+.exp-card h3{font-size:22px;color:var(--navy);margin:4px 0}
+.exp-loc{font-size:13.5px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.exp-loc span i{margin-right:6px;color:var(--gold)}
+.exp-date{background:var(--navy);color:#fff;font-size:12.5px;font-weight:800;padding:8px 14px;border-radius:99px;white-space:nowrap}
+.exp-body{max-height:0;overflow:hidden;transition:max-height .5s ease}
+.exp-card.open .exp-body{max-height:1200px}
+.exp-inner{padding:0 26px 26px;border-top:1px dashed var(--line);margin:0 26px;padding-top:18px;padding-left:0;padding-right:0}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tag{font-size:12px;font-weight:700;background:#EEF3F9;border:1px solid var(--line);padding:6px 12px;border-radius:99px;color:#33465F}
+.tag.gold{background:#FBF1D9;border-color:#E8D199;color:#6E5518}
+.tag.green{background:#DFF7ED;border-color:#B6E6CF;color:#0A6B4B}
+.exp-inner ul{list-style:none;display:grid;gap:10px;margin:12px 0}
+.exp-inner li{display:flex;gap:10px;font-size:14.5px;color:#33465F}
+.exp-inner li i{color:var(--emerald);margin-top:4px}
+.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.metric{background:linear-gradient(135deg,#0E2744,#1A3E66);color:#fff;border-radius:14px;padding:14px;text-align:center}
+.metric strong{font-family:'Fraunces';font-size:24px;color:var(--gold2);display:block}
+.metric span{font-size:12px;color:#B9C9DE;font-weight:700}
+.expand-hint{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--muted)}
+.exp-card.open .expand-hint i{transform:rotate(180deg)}
+.expand-hint i{transition:.3s;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#EEF2F8}
+/* education */
+.edu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.edu-card{overflow:hidden;position:relative}
+.edu-top{height:8px;background:linear-gradient(90deg,var(--gold),var(--emerald))}
+.edu-card .pad{padding:24px}
+.edu-score{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:var(--navy);margin-bottom:14px;background:conic-gradient(var(--emerald) var(--p),#EAF0F8 0);position:relative}
+.edu-score::after{content:"";position:absolute;inset:6px;background:#fff;border-radius:50%}
+.edu-score b{position:relative;z-index:1}
+.edu-card h3{font-size:18px;color:var(--navy);line-height:1.25;margin-bottom:6px}
+.edu-school{font-size:13px;font-weight:700;color:var(--emerald-dark)}
+.edu-date{font-size:12.5px;color:var(--muted);margin:8px 0 14px;display:flex;align-items:center;gap:8px}
+.progress{height:8px;background:#EAF0F8;border-radius:99px;overflow:hidden}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--emerald),#22C55E);border-radius:99px;width:0;transition:width 1.2s ease}
+/* languages + skills */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.lang-card{margin-bottom:16px}
+.lang-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.lang-head strong{color:var(--navy)}
+.level-badge{font-size:12px;font-weight:800;padding:5px 12px;border-radius:99px;background:var(--navy);color:#fff}
+.bars{display:flex;gap:6px;margin:10px 0}
+.bar{height:10px;flex:1;border-radius:99px;background:#E7EDF5}
+.bar.on{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.bar.on.green{background:linear-gradient(90deg,var(--emerald),#22C55E)}
+.skill-row{margin-bottom:18px}
+.skill-row .lang-head{margin-bottom:6px}
+.skill-note{font-size:12px;color:var(--muted)}
+.scale-note{background:#FFF8E3;border:1px solid #EAD9A8;border-radius:12px;padding:12px 14px;font-size:13px;color:#6E5518;margin-top:14px}
+/* project */
+.project-sec{background:linear-gradient(180deg,#060F1E 0%,#0B2440 100%);color:#DCE7F5;position:relative;overflow:hidden}
+.project-sec::before{content:"SECURE BANK";position:absolute;top:20px;right:-20px;font-family:'Fraunces';font-size:120px;font-weight:700;color:rgba(255,255,255,.04);pointer-events:none;white-space:nowrap}
+.project-sec .sec-head h2{color:#fff}
+.project-sec .sec-head p{color:#9AB0C8}
+.proj-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;position:relative}
+.proj-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:26px;backdrop-filter:blur(10px)}
+.proj-card h3{color:#fff;font-size:20px;margin-bottom:12px}
+.proj-card h3 i{color:var(--gold2);margin-right:10px}
+.tech-pills{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tech-pills span{background:rgba(198,161,91,.18);border:1px solid rgba(198,161,91,.4);color:var(--gold2);font-size:12.5px;font-weight:700;padding:7px 13px;border-radius:99px;cursor:pointer;transition:.2s}
+.tech-pills span:hover,.tech-pills span.active{background:var(--gold);color:#071B2E}
+.topo{background:#081A30;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px;margin-top:8px}
+.topo-svg{width:100%;height:auto}
+.topo-node{cursor:pointer;transition:.2s}
+.topo-node:hover{filter:brightness(1.2)}
+.topo-node.active rect{stroke:var(--gold2)!important;stroke-width:3}
+#topoDetail{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px;margin-top:12px;font-size:13.5px;min-height:86px}
+#topoDetail strong{color:var(--gold2)}
+.codebox{background:#040B16;border:1px solid rgba(255,255,255,.1);border-radius:14px;overflow:hidden;margin-top:14px}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(255,255,255,.06);font-size:12px;font-weight:800;letter-spacing:.08em;color:#9AB0C8}
+.code-head button{border:0;background:var(--gold);color:#071B2E;font-weight:800;font-size:12px;padding:6px 12px;border-radius:8px;cursor:pointer}
+.codebox pre{padding:16px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.7;color:#B9F5D6;overflow-x:auto;margin:0}
+.check-list{list-style:none;display:grid;gap:10px;margin-top:12px}
+.check-list li{display:flex;gap:10px;font-size:14.5px;color:#CBD7E8}
+.check-list i{color:#22E0A1;margin-top:4px}
+/* contact */
+.contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:20px}
+.contact-item{display:flex;gap:14px;align-items:center;background:#F7F9FC;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.contact-item > i{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--navy);color:var(--gold2);flex-shrink:0}
+.contact-item small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.contact-item strong{color:var(--navy);font-size:15px;word-break:break-all}
+.wa-link{transition:.25s}
+.wa-link:hover{filter:brightness(1.1);transform:translateY(-2px)}
+.avail-box{background:linear-gradient(135deg,#0E2744,#1A4A3A);color:#fff;border-radius:14px;padding:18px;margin-top:6px;display:flex;gap:14px;align-items:flex-start}
+.avail-box > i{color:#22E0A1;font-size:22px;margin-top:2px}
+form .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{margin-bottom:14px}
+.field label{font-size:13px;font-weight:800;color:var(--navy);display:block;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font-family:inherit;font-size:14.5px;background:#F9FBFE;transition:.2s;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--navy);background:#fff;box-shadow:0 0 0 4px rgba(7,27,46,.08)}
+.field.error input,.field.error textarea{border-color:#E11D48;background:#FFF1F2}
+.err{font-size:12px;color:#E11D48;font-weight:700;display:none;margin-top:4px}
+.field.error .err{display:block}
+/* footer */
+footer{background:#060F1E;color:#8EA3BD;padding:36px 0 22px;font-size:13.5px}
+.foot-grid{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:18px}
+.foot-brand{color:#fff;font-weight:800;font-size:16px}
+.socials{display:flex;gap:10px}
+.socials a{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;transition:.25s}
+.socials a:hover{background:var(--gold);color:#071B2E;transform:translateY(-3px)}
+#toTop{position:fixed;bottom:22px;right:22px;width:50px;height:50px;border-radius:50%;border:0;background:var(--navy);color:var(--gold2);font-size:18px;cursor:pointer;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.3s;z-index:60}
+#toTop.show{opacity:1;pointer-events:auto}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(100px);background:#0B2440;color:#fff;padding:14px 20px;border-radius:14px;font-size:14px;font-weight:700;box-shadow:var(--shadow-dark);z-index:100;transition:.4s;display:flex;gap:10px;align-items:center;border:1px solid rgba(198,161,91,.4);max-width:90%}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast i{color:#22E0A1}
+/* reveal */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+/* mobile menu */
+#mobileMenu{display:none;position:fixed;inset:0;z-index:70;background:rgba(6,15,30,.98);padding:30px;flex-direction:column;gap:8px}
+#mobileMenu.open{display:flex}
+#mobileMenu a{color:#fff;font-size:20px;font-weight:700;padding:14px;border-radius:12px;border-bottom:1px solid rgba(255,255,255,.08)}
+#mobileMenu a:hover{background:rgba(255,255,255,.08)}
+#closeMenu{margin-left:auto;background:var(--gold);border:0;width:46px;height:46px;border-radius:12px;font-size:18px;cursor:pointer}
+/* responsive */
+@media(max-width:1020px){ .hero-grid,.profile-grid,.proj-grid,.contact-grid,.split{grid-template-columns:1fr} .edu-grid{grid-template-columns:1fr 1fr} .nav-links{display:none} .burger{display:block} .hero-stats .container{grid-template-columns:1fr 1fr} .hstat{border:0;border-top:1px solid rgba(255,255,255,.1)} .photo-frame img{height:420px} .fc1{right:6px}.fc2{left:6px} .photo-badge-top{left:6px}}
+@media(max-width:640px){ .edu-grid,.info-list,.metric-row,form .row{grid-template-columns:1fr} .hero-meta{grid-template-columns:1fr} section{padding:54px 0} .qual-grid{grid-template-columns:1fr 1fr} .topbar-right{display:none} .hero-stats .container{grid-template-columns:1fr}}
+@media print{ header,.topbar,.hero-cta,#toTop,#toast,.burger,.nav-actions,#mobileMenu,.hero-stats,#btnWa{display:none!important} body{background:#fff} .hero{background:#fff;color:#000} .hero h1,.hero-role,.hero-desc{color:#000!important}}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-mark">JO</div>
+  <div class="loader-bar"><span></span></div>
+  <p>Portfolio — J.P.F. Ondoa Tsya</p>
+</div>
+
+<div class="topbar">
+  <div class="container">
+    <div class="topbar-left">
+      <a href="mailto:ondoaf5@gmail.com"><i class="fa-solid fa-envelope"></i>ondoaf5@gmail.com</a>
+      <a href="tel:+971541487269"><i class="fa-solid fa-phone"></i>+971 541487269</a>
+    </div>
+    <div class="topbar-right">
+      <span><i class="fa-solid fa-location-dot"></i>Ajman, UAE</span>
+      <span><i class="fa-solid fa-id-card"></i>Employment Visa</span>
+      <span><i class="fa-solid fa-clock"></i><span data-fr="Disponibilité immédiate" data-en="Immediate availability">Disponibilité immédiate</span></span>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="container nav">
+    <div class="brand">
+      <div class="brand-avatar"><img src="https://www.designarena.ai/u/a4514673-7a9e-4368-8e1f-82787d347415" alt="Jean Pierre Fabrice Ondoa Tsya"></div>
+      <div class="brand-name"><strong>ONDOA TSYA J.P. FABRICE</strong><span>Digital Banking Support</span></div>
+    </div>
+    <nav class="nav-links" id="navLinks">
+      <a href="#home" class="active" data-fr="Accueil" data-en="Home">Accueil</a>
+      <a href="#profile" data-fr="Profil" data-en="Profile">Profil</a>
+      <a href="#experience" data-fr="Parcours" data-en="Experience">Parcours</a>
+      <a href="#education" data-fr="Formations" data-en="Education">Formations</a>
+      <a href="#project" data-fr="Projet Réseau" data-en="Network Project">Projet Réseau</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-actions">
+      <div class="lang-toggle"><button id="btnFR" class="active">FR</button><button id="btnEN">EN</button></div>
+      <a href="#contact" class="btn btn-dark btn-sm" style="padding:10px 18px"><i class="fa-solid fa-paper-plane"></i><span data-fr="Recruter" data-en="Hire Me">Recruter</span></a>
+      <button class="burger" id="burger"><i class="fa-solid fa-bars"></i></button>
+    </div>
+  </div>
+</header>
+
+<div id="mobileMenu">
+  <button id="closeMenu"><i class="fa-solid fa-xmark"></i></button>
+  <a href="#home">Accueil / Home</a>
+  <a href="#profile">Profil / Profile</a>
+  <a href="#experience">Parcours / Experience</a>
+  <a href="#education">Formations / Education</a>
+  <a href="#project">Projet Réseau / Project</a>
+  <a href="#contact">Contact</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="home" style="padding-top:38px">
+  <div class="container hero-grid">
+    <div>
+      <div class="eyebrow"><span class="dot"></span><span data-fr="Disponibilité immédiate • Ajman, UAE" data-en="Immediately available • Ajman, UAE">Disponibilité immédiate • Ajman, UAE</span></div>
+      <h1>JEAN PIERRE<br>FABRICE <em>ONDOA TSYA</em></h1>
+      <div class="hero-role"><b>Digital Banking Support</b> <span data-fr="— Banque digitale & Réseaux IT" data-en="— Digital Banking & IT Networks">— Banque digitale & Réseaux IT</span></div>
+      <p class="hero-desc" data-fr="Banking professional avec double expertise en banque digitale et réseaux IT. Deux ans d'expérience auprès de clients e-banking entreprises et particuliers : gestion d'incidents, activation de services digitaux et résolution de problèmes techniques." data-en="Banking professional with dual expertise in digital banking and IT networks. Two years supporting corporate and individual e-banking clients: incident handling, digital service activation and technical issue resolution.">Banking professional avec double expertise en banque digitale et réseaux IT. Deux ans d'expérience auprès de clients e-banking entreprises et particuliers : gestion d'incidents, activation de services digitaux et résolution de problèmes techniques.</p>
+      <div class="hero-cta">
+        <a href="#contact" class="btn btn-gold"><i class="fa-solid fa-envelope"></i><span data-fr="Me contacter" data-en="Contact Me">Me contacter</span></a>
+        <button class="btn" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff" onclick="window.print()"><i class="fa-solid fa-download"></i><span data-fr="Imprimer CV" data-en="Print CV">Imprimer CV</span></button>
+        <a href="#project" class="btn" style="background:#0EB47F;color:#fff"><i class="fa-solid fa-network-wired"></i><span data-fr="Projet Réseau" data-en="Network Project">Projet Réseau</span></a>
+      </div>
+      <div class="hero-meta">
+        <div class="meta-chip"><i class="fa-solid fa-flag"></i><div><b>Camerounais</b><br><small style="color:#9AB0C8" data-fr="Nationalité • Né le 16/01/1998" data-en="Nationality • Born 16/01/1998">Nationalité • Né le 16/01/1998</small></div></div>
+        <div class="meta-chip"><i class="fa-solid fa-passport"></i><div><b>Employment Visa</b><br><small style="color:#9AB0C8">Ajman — UAE</small></div></div>
+        <div class="meta-chip"><i class="fa-solid fa-language"></i><div><b>FR / EN</b><br><small style="color:#9AB0C8" data-fr="Bilingue : Français C2 • Anglais B1-B2" data-en="Bilingual: French C2 • English B1-B2">Bilingue : Français C2 • Anglais B1-B2</small></div></div>
+        <div class="meta-chip"><i class="fa-solid fa-briefcase"></i><div><b>2 ans</b><br><small style="color:#9AB0C8" data-fr="Support e-banking & réseau" data-en="E-banking & network support">Support e-banking & réseau</small></div></div>
+      </div>
+    </div>
+    <div class="photo-wrap">
+      <div class="photo-frame">
+        <div class="photo-badge-top"><i class="fa-solid fa-circle-check"></i><span data-fr="Vérifié — KYC ALISSON" data-en="Verified — KYC ALISSON">Vérifié — KYC ALISSON</span></div>
+        <img src="https://www.designarena.ai/u/a4514673-7a9e-4368-8e1f-82787d347415" alt="Photo Jean Pierre Fabrice Ondoa Tsya">
+        <div class="float-card fc1"><div class="float-ico" style="background:linear-gradient(135deg,#C6A15B,#8A6B2E)"><i class="fa-solid fa-trophy"></i></div><div><strong>150%</strong><small data-fr="Objectif 20 clients/mois" data-en="Target 20 clients/month">Objectif 20 clients/mois</small></div></div>
+        <div class="float-card fc2"><div class="float-ico" style="background:linear-gradient(135deg,#0EB47F,#065F46)"><i class="fa-solid fa-mobile-screen"></i></div><div><strong>87%</strong><small data-fr="Vente produits bancaires" data-en="Banking product sales">Vente produits bancaires</small></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="container">
+      <div class="hstat"><strong><span class="counter" data-target="2">0</span> <small style="font-size:18px">ans</small></strong><span data-fr="Expérience banque & IT" data-en="Banking & IT experience">Expérience banque & IT</span></div>
+      <div class="hstat"><strong><span class="counter" data-target="50">0</span></strong><span data-fr="Nouveaux clients / mois (moy.)" data-en="New clients / month (avg.)">Nouveaux clients / mois (moy.)</span></div>
+      <div class="hstat"><strong><span class="counter" data-target="150">0</span>%</strong><span data-fr="Dépassement d'objectif" data-en="Target overachievement">Dépassement d'objectif</span></div>
+      <div class="hstat"><strong><span class="counter" data-target="89">0</span>%</strong><span data-fr="DUT Développement web/mobile" data-en="DUT Web/mobile development">DUT Développement web/mobile</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROFILE -->
+<section id="profile">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="kicker"><i class="fa-solid fa-user-tie"></i> 01 — Profil</span>
+      <h2 data-fr="Double expertise : banque digitale & réseaux" data-en="Dual expertise: digital banking & networks">Double expertise : banque digitale & réseaux</h2>
+      <p data-fr="Un profil pont entre le front-office bancaire et le support technique — onboarding, e-banking, cartes, KYC et infrastructures réseau." data-en="A bridge profile between banking front-office and technical support — onboarding, e-banking, cards, KYC and network infrastructure.">Un profil pont entre le front-office bancaire et le support technique — onboarding, e-banking, cartes, KYC et infrastructures réseau.</p>
+    </div>
+    <div class="profile-grid">
+      <div class="card pad profile-text reveal">
+        <h3 style="color:var(--navy);font-size:22px;margin-bottom:12px" data-fr="Résumé professionnel" data-en="Professional Summary">Résumé professionnel</h3>
+        <p data-fr="Professionnel bancaire avec une <b>double expertise en banque digitale et réseaux IT</b>. Deux ans d'expérience auprès de <b>clients e-banking entreprises et particuliers</b> : gestion d'incidents, activation de services digitaux et résolution de problèmes techniques." data-en="Banking professional with <b>dual expertise in digital banking and IT networks</b>. Two years supporting <b>corporate and individual e-banking clients</b>: incident handling, digital service activation and technical issue resolution.">Professionnel bancaire avec une <b>double expertise en banque digitale et réseaux IT</b>. Deux ans d'expérience auprès de <b>clients e-banking entreprises et particuliers</b> : gestion d'incidents, activation de services digitaux et résolution de problèmes techniques.</p>
+        <p data-fr="Solide fondation en <b>networking, sécurité et cybersécurité</b> (CCNA, CCNA-Security). À l'aise en environnement à forte fréquentation, prospection commerciale et service recovery, avec une sensibilité <b>conformité bancaire et KYC</b>." data-en="Solid foundation in <b>networking, security and cybersecurity</b> (CCNA, CCNA-Security). Comfortable in high-traffic environments, sales prospecting and service recovery, with <b>banking compliance and KYC</b> awareness.">Solide fondation en <b>networking, sécurité et cybersécurité</b> (CCNA, CCNA-Security). À l'aise en environnement à forte fréquentation, prospection commerciale et service recovery, avec une sensibilité <b>conformité bancaire et KYC</b>.</p>
+        <div class="info-list">
+          <div class="info-item"><small>Email</small><strong style="font-size:13px">ondoaf5@gmail.com</strong><button class="copy-btn" data-copy="ondoaf5@gmail.com"><i class="fa-solid fa-copy"></i></button></div>
+          <div class="info-item"><small data-fr="Téléphone" data-en="Phone">Téléphone</small><strong>+971 541487269</strong><button class="copy-btn" data-copy="+971541487269"><i class="fa-solid fa-copy"></i></button></div>
+          <div class="info-item"><small data-fr="Localisation" data-en="Location">Localisation</small><strong>Ajman, UAE</strong></div>
+          <div class="info-item"><small>Visa</small><strong>Employment visa</strong></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+          <a class="btn btn-dark btn-sm wa-link" href="https://wa.me/971541487269?text=" target="_blank"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+          <a class="btn btn-ghost btn-sm" href="mailto:ondoaf5@gmail.com"><i class="fa-solid fa-envelope"></i> Email</a>
+          <a class="btn btn-ghost btn-sm" href="tel:+971541487269"><i class="fa-solid fa-phone"></i> <span data-fr="Appeler" data-en="Call">Appeler</span></a>
+        </div>
+      </div>
+      <div class="card pad reveal" style="background:linear-gradient(180deg,#0E2744,#0B1E36);border-color:#1A3A5E;color:#EAF0F8">
+        <h3 style="font-size:20px;color:#fff;margin-bottom:6px"><i class="fa-solid fa-star" style="color:var(--gold2)"></i> <span data-fr="Qualifications principales" data-en="Key Qualifications">Qualifications principales</span></h3>
+        <p style="font-size:13.5px;color:#9AB0C8;margin-bottom:8px" data-fr="13 atouts validés terrain — survolez pour mettre en valeur" data-en="13 field-proven strengths — hover to highlight">13 atouts validés terrain — survolez pour mettre en valeur</p>
+        <div class="qual-grid" id="qualGrid" style="grid-template-columns:1fr 1fr">
+          <div class="qual"><i class="fa-solid fa-bullseye"></i>Sales Prospecting</div>
+          <div class="qual"><i class="fa-solid fa-chart-line"></i>Sales Target Achievement</div>
+          <div class="qual"><i class="fa-solid fa-credit-card"></i>Payment systems support</div>
+          <div class="qual"><i class="fa-solid fa-rotate-left"></i>Service recovery</div>
+          <div class="qual"><i class="fa-solid fa-puzzle-piece"></i>Problem solving</div>
+          <div class="qual"><i class="fa-solid fa-user-plus"></i>Account opening & onboarding</div>
+          <div class="qual"><i class="fa-solid fa-building-columns"></i>Retail banking products</div>
+          <div class="qual"><i class="fa-solid fa-language"></i>Bilingual EN/FR</div>
+          <div class="qual"><i class="fa-solid fa-shield-halved"></i>Banking compliance awareness</div>
+          <div class="qual"><i class="fa-solid fa-triangle-exclamation"></i>Incident Escalation</div>
+          <div class="qual"><i class="fa-solid fa-mobile-screen"></i>Mobile Banking Support</div>
+          <div class="qual"><i class="fa-solid fa-users"></i>High-Volume Customer Service</div>
+        </div>
+        <div class="qual" style="margin-top:12px;justify-content:center;background:rgba(198,161,91,.15);border-color:rgba(198,161,91,.4)"><i class="fa-solid fa-handshake"></i>Cross-Functional Collaboration</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="kicker gold"><i class="fa-solid fa-briefcase"></i> 02 — Expérience professionnelle</span>
+      <h2 data-fr="Trois missions, un fil conducteur : le client" data-en="Three roles, one thread: the customer">Trois missions, un fil conducteur : le client</h2>
+      <p data-fr="Cliquez sur chaque carte pour déplier les missions détaillées. Données conservées telles que fournies, sans invention." data-en="Click each card to expand detailed duties. Data kept as provided, no invention.">Cliquez sur chaque carte pour déplier les missions détaillées. Données conservées telles que fournies, sans invention.</p>
+    </div>
+    <div class="exp-filters reveal">
+      <button class="filter-btn active" data-filter="all" data-fr="Tout voir" data-en="Show all">Tout voir</button>
+      <button class="filter-btn" data-filter="banking" data-fr="Banque & e-banking" data-en="Banking & e-banking">Banque & e-banking</button>
+      <button class="filter-btn" data-filter="network" data-fr="Réseau & technique" data-en="Network & technical">Réseau & technique</button>
+    </div>
+    <div class="timeline" id="timeline">
+      <div class="card exp-card open reveal" data-cat="banking">
+        <div class="exp-top">
+          <div><div class="exp-company">Commercial Bank of Cameroon — Yaoundé, Cameroon</div><h3>Sales Executive</h3><div class="exp-loc"><span><i class="fa-solid fa-calendar"></i>03/2025 – 07/2026</span><span><i class="fa-solid fa-user"></i>Client : TRAVAILLEUR</span><span><i class="fa-solid fa-building"></i>Bailleur : COMMERCIAL BANK</span></div></div>
+          <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end"><span class="exp-date">2025 — 2026</span><span class="expand-hint"><span data-fr="Détails" data-en="Details">Détails</span><i class="fa-solid fa-chevron-down"></i></span></div>
+        </div>
+        <div class="exp-body"><div class="exp-inner">
+          <div class="tags"><span class="tag gold">Prospection</span><span class="tag gold">E-banking onboarding</span><span class="tag gold">KYC</span><span class="tag green">Cartes & Mobile</span><span class="tag green">Mobile Money</span></div>
+          <ul>
+            <li><i class="fa-solid fa-circle-check"></i><span data-fr="Prospection, présentation de solutions bancaires et acquisition de nouveaux comptes ; prospection et intégration de nouveaux clients." data-en="Prospecting, presenting banking solutions and acquiring new accounts; prospecting and onboarding new clients.">Prospection, présentation de solutions bancaires et acquisition de nouveaux comptes ; prospection et intégration de nouveaux clients.</span></li>
+            <li><i class="fa-solid fa-circle-check"></i><span data-fr="Dépassement d'un objectif mensuel de ventes exprimé en XAF <b>dont le montant n'est pas renseigné</b>." data-en="Exceeded a monthly sales target expressed in XAF <b>whose amount was not provided</b>.">Dépassement d'un objectif mensuel de ventes exprimé en XAF <b>dont le montant n'est pas renseigné</b>.</span></li>
+            <li><i class="fa-solid fa-circle-check"></i><span data-fr="Assistance à l'inscription e-banking et dépannage de base cartes et applications." data-en="Assistance with e-banking registration and basic troubleshooting for cards and apps.">Assistance à l'inscription e-banking et dépannage de base cartes et applications.</span></li>
+            <li><i class="fa-solid fa-circle-check"></i><span data-fr="Ouverture de comptes, vérification KYC et première utilisation des canaux numériques." data-en="Account opening, KYC verification and first use of digital channels.">Ouverture de comptes, vérification KYC et première utilisation des canaux numériques.</span></li>
+            <li><i class="fa-solid fa-circle-check"></i><span data-fr="Inscription des cartes aux plateformes web et mobiles et assistance à l'utilisation ; aide aux transferts de compte vers opérateur mobile money et de banque à banque." data-en="Enrolling cards on web and mobile platforms and usage assistance; help with account transfers to mobile money operators and bank-to-bank.">Inscription des cartes aux plateformes web et mobiles et assistance à l'utilisation ; aide aux transferts de compte vers opérateur mobile money et de banque à banque.</span></li>
+          </ul>
+          <div class="metric-row">
+            <div class="metric"><strong>150%</strong><span data-fr="Objectif 20 nouveaux clients / mois" data-en="Target 20 new clients / month">Objectif 20 nouveaux clients / mois</span></div>
+            <div class="metric"><strong>50</strong><span data-fr="Moyenne nouveaux clients / mois" data-en="Average new clients / month">Moyenne nouveaux clients / mois</span></div>
+            <div class="metric"><strong>87%</strong><span data-fr="Vente produits parmi nouveaux clients" data-en="Product sales among new clients">Vente produits parmi nouveaux clients</span></div>
+          </div>
+        </div></div>
+      </div>
+      <div class="card exp-card reveal" data-cat="banking">
+        <div class="exp-top">
+          <div><div class="exp-company">UBA of Cameroon — Douala, Cameroon</div><h3>Meeter Greeter</h3><div class="exp-loc"><span><i class="fa-solid fa-calendar"></i>07/2023 – 03/2024</span><span><i class="fa-solid fa-user"></i>Client : travailleur</span><span><i class="fa-solid fa-building"></i>Bailleur : UBA</span></div></div>
+          <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end"><span class="exp-date">2023 — 2024</span><span class="expand-hint"><span data-fr="Détails" data-en="Details">Détails</span><i class="fa-solid fa-chevron-down"></i></span></div>
+        </div>
+        <div class="exp-body"><div class="exp-inner">
+          <div class="tags"><span class="tag gold">Accueil client</span><span class="tag green">Mobile & e-banking</span><span class="tag">High-volume service</span><span class="tag">Escalade</span></div>
+          <ul>
+            <li><i class="fa-solid fa-circle-check"></i><span data-fr="Accueil et assistance initiale des clients en agence." data-en="Welcoming and initial customer assistance in-branch.">Accueil et assistance initiale des clients en agence.</span></li>
+            <li><i class="fa-solid fa-circle-check"></i><span data-fr="Aide à l'inscription e-banking et mobile et dépannage de base des cartes et accès." data-en="Help with e-banking and mobile enrolment and basic troubleshooting for cards and access.">Aide à l'inscription e-banking et mobile et dépannage de base des cartes et accès.</span></li>
+            <li><i class="fa-solid fa-circle-check"></i><span data-fr="Qualité de service dans un environnement à forte fréquentation." data-en="Service quality in a high-traffic environment.">Qualité de service dans un environnement à forte fréquentation.</span></li>
+            <li><i class="fa-solid fa-circle-check"></i><span data-fr="Traitement des demandes bancaires numériques simples et orientation des cas complexes." data-en="Handling simple digital banking requests and routing complex cases.">Traitement des demandes bancaires numériques simples et orientation des cas complexes.</span></li>
+          </ul>
+        </div></div>
+      </div>
+      <div class="card exp-card reveal" data-cat="network">
+        <div class="exp-top">
+          <div><div class="exp-company">Orange Cameroon — Yaoundé, Cameroon</div><h3>Technicien Network</h3><div class="exp-loc"><span><i class="fa-solid fa-calendar"></i>02/2021 – 07/2022</span><span><i class="fa-solid fa-user"></i>Client : ABONNES</span><span><i class="fa-solid fa-building"></i>Bailleur : ORANGE CAMEROON</span></div></div>
+          <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end"><span class="exp-date">2021 — 2022</span><span class="expand-hint"><span data-fr="Détails" data-en="Details">Détails</span><i class="fa-solid fa-chevron-down"></i></span></div>
+        </div>
+        <div class="exp-body"><div class="exp-inner">
+          <div class="tags"><span class="tag green">Maintenance réseau</span><span class="tag green">Installation & Config</span><span class="tag">Monitoring</span><span class="tag gold">Escalade incidents</span></div>
+          <ul>
+            <li><i class="fa-solid fa-circle-check"></i><span data-fr="Maintenance des infrastructures réseau et disponibilité des services." data-en="Maintenance of network infrastructure and service availability.">Maintenance des infrastructures réseau et disponibilité des services.</span></li>
+            <li><i class="fa-solid fa-circle-check"></i><span data-fr="Installation, configuration et test des équipements réseau." data-en="Installation, configuration and testing of network equipment.">Installation, configuration et test des équipements réseau.</span></li>
+            <li><i class="fa-solid fa-circle-check"></i><span data-fr="Surveillance quotidienne des performances et remontée des incidents critiques aux ingénieurs seniors <b>dans les délais convenus et en quelques minutes après détection</b>." data-en="Daily performance monitoring and escalation of critical incidents to senior engineers <b>within agreed timelines and within minutes after detection</b>.">Surveillance quotidienne des performances et remontée des incidents critiques aux ingénieurs seniors <b>dans les délais convenus et en quelques minutes après détection</b>.</span></li>
+          </ul>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION + SKILLS -->
+<section id="education">
+  <div class="container">
+    <div class="sec-head reveal"><span class="kicker"><i class="fa-solid fa-graduation-cap"></i> 03 — Formation & Compétences</span><h2 data-fr="Un socle technique solide et certifié" data-en="A solid, certified technical foundation">Un socle technique solide et certifié</h2></div>
+    <div class="edu-grid">
+      <div class="card edu-card reveal"><div class="edu-top"></div><div class="pad"><div class="edu-score" style="--p:80%"><b>80%</b></div><h3>Enginer Network Security — CCNA, CCNA-Security & Cybersecurity</h3><div class="edu-school">Helios Hightech Academy</div><div class="edu-date"><i class="fa-solid fa-calendar"></i>11/2020 – 02/2023</div><div class="progress"><span data-w="80%"></span></div></div></div>
+      <div class="card edu-card reveal"><div class="edu-top" style="background:linear-gradient(90deg,#0EB47F,#C6A15B)"></div><div class="pad"><div class="edu-score" style="--p:89%"><b>89%</b></div><h3>Front-end Web & Mobile Developer — DUT</h3><div class="edu-school">IUT de Douala – Cameroon</div><div class="edu-date"><i class="fa-solid fa-calendar"></i>09/2023 – 06/2025</div><div class="progress"><span data-w="89%"></span></div></div></div>
+      <div class="card edu-card reveal"><div class="edu-top" style="background:linear-gradient(90deg,#C6A15B,#0E2744)"></div><div class="pad"><div class="edu-score" style="--p:86%"><b>86%</b></div><h3>Data Analytic — Certificat</h3><div class="edu-school">Orange Digital Center of Cameroon</div><div class="edu-date"><i class="fa-solid fa-calendar"></i>12/2024 – 02/2025</div><div class="progress"><span data-w="86%"></span></div></div></div>
+    </div>
+    <div class="split" style="margin-top:22px">
+      <div class="card pad reveal">
+        <h3 style="color:var(--navy);margin-bottom:14px"><i class="fa-solid fa-language" style="color:var(--emerald-dark)"></i> <span data-fr="Langues" data-en="Languages">Langues</span></h3>
+        <div class="lang-card"><div class="lang-head"><strong>French — Full Professional (C2)</strong><span class="level-badge">FR • C2</span></div><div style="font-size:13px;color:var(--muted)" data-fr="Lu 5 • Parlé 5 • Écrit 5 (tel que fourni)" data-en="Read 5 • Spoken 5 • Written 5 (as provided)">Lu 5 • Parlé 5 • Écrit 5 (tel que fourni)</div><div class="bars"><div class="bar on"></div><div class="bar on"></div><div class="bar on"></div><div class="bar on"></div><div class="bar on"></div></div></div>
+        <div class="lang-card"><div class="lang-head"><strong>English — Conversational (B1–B2)</strong><span class="level-badge" style="background:var(--emerald-dark)">EN • B1-B2</span></div><div style="font-size:13px;color:var(--muted)" data-fr="Lu 3 • Parlé 2 • Écrit 3 (tel que fourni)" data-en="Read 3 • Spoken 2 • Written 3 (as provided)">Lu 3 • Parlé 2 • Écrit 3 (tel que fourni)</div><div class="bars"><div class="bar on green"></div><div class="bar on green"></div><div class="bar on green"></div><div class="bar"></div><div class="bar"></div></div></div>
+        <div class="scale-note"><i class="fa-solid fa-circle-info"></i> <span data-fr="Échelle indiquée telle que fournie : 1 = excellent, 5 = élémentaire." data-en="Scale as provided: 1 = excellent, 5 = elementary.">Échelle indiquée telle que fournie : 1 = excellent, 5 = élémentaire.</span></div>
+      </div>
+      <div class="card pad reveal">
+        <h3 style="color:var(--navy);margin-bottom:14px"><i class="fa-solid fa-layer-group" style="color:var(--gold)"></i> <span data-fr="Compétences clés" data-en="Core Skills">Compétences clés</span></h3>
+        <div class="skill-row"><div class="lang-head"><strong>Mobile Banking Support</strong><span style="font-size:13px;font-weight:800;color:var(--emerald-dark)">95%</span></div><div class="progress"><span data-w="95%"></span></div><div class="skill-note" data-fr="Activation, cartes, apps, dépannage" data-en="Activation, cards, apps, troubleshooting">Activation, cartes, apps, dépannage</div></div>
+        <div class="skill-row"><div class="lang-head"><strong>Retail banking products</strong><span style="font-size:13px;font-weight:800;color:var(--emerald-dark)">87%</span></div><div class="progress"><span data-w="87%"></span></div><div class="skill-note" data-fr="Taux de vente validé terrain" data-en="Field-proven sales rate">Taux de vente validé terrain</div></div>
+        <div class="skill-row"><div class="lang-head"><strong>High-Volume Customer Service</strong><span style="font-size:13px;font-weight:800;color:var(--emerald-dark)">92%</span></div><div class="progress"><span data-w="92%"></span></div><div class="skill-note">UBA • Commercial Bank • Orange</div></div>
+        <div class="scale-note" style="background:#EEF6FF;border-color:#C7DDF5;color:#1E3A5F"><i class="fa-solid fa-file-shield"></i> <span data-fr="Autres informations : <b>KYC ALISSON • 22/02/2026</b>." data-en="Other info: <b>KYC ALISSON • 22/02/2026</b>.">Autres informations : <b>KYC ALISSON • 22/02/2026</b>.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECT -->
+<section id="project" class="project-sec">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="kicker gold"><i class="fa-solid fa-network-wired"></i> 04 — Projet technique</span>
+      <h2>Secure Bank Branch Network <span style="font-size:16px;font-family:'Plus Jakarta Sans';font-weight:700;color:var(--gold2)">— Cisco Packet Tracer</span></h2>
+      <p data-fr="Conception et configuration d'un réseau d'agence segmenté avec VLAN, routage inter-VLAN, DHCP, NAT, ACL et sécurisation SSH pour isoler le trafic des clients, du personnel et des distributeurs automatiques." data-en="Design and configuration of a segmented branch network with VLAN, inter-VLAN routing, DHCP, NAT, ACL and SSH hardening to isolate customer, staff and ATM traffic.">Conception et configuration d'un réseau d'agence segmenté avec VLAN, routage inter-VLAN, DHCP, NAT, ACL et sécurisation SSH pour isoler le trafic des clients, du personnel et des distributeurs automatiques.</p>
+    </div>
+    <div class="proj-grid">
+      <div class="proj-card reveal">
+        <h3><i class="fa-solid fa-diagram-project"></i><span data-fr="Topologie interactive — cliquez un segment" data-en="Interactive topology — click a segment">Topologie interactive — cliquez un segment</span></h3>
+        <div class="tech-pills" id="techPills"><span class="active">VLAN</span><span>Inter-VLAN</span><span>DHCP</span><span>NAT</span><span>ACL</span><span>SSH</span></div>
+        <div class="topo">
+          <svg class="topo-svg" viewBox="0 0 520 300" id="topoSvg">
+            <g class="topo-node" data-key="wan">
+              <rect x="200" y="8" width="120" height="44" rx="12" fill="#1A3A5E" stroke="#5B7DA3" stroke-width="1.5" />
+              <text x="260" y="26" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">INTERNET / WAN</text>
+              <text x="260" y="41" text-anchor="middle" fill="#9AB0C8" font-size="10">NAT • ACL edge</text>
+            </g>
+            <line x1="260" y1="52" x2="260" y2="78" stroke="#5B7DA3" stroke-width="2" stroke-dasharray="5 4" />
+            <g class="topo-node" data-key="router">
+              <rect x="190" y="78" width="140" height="54" rx="12" fill="#C6A15B" stroke="#fff" stroke-width="1" />
+              <text x="260" y="99" text-anchor="middle" fill="#071B2E" font-size="12" font-weight="800">⟡ ROUTER CORE</text>
+              <text x="260" y="115" text-anchor="middle" fill="#3A2E12" font-size="10" font-weight="700">DHCP • Inter-VLAN • SSH</text>
+            </g>
+            <line x1="140" y1="110" x2="190" y2="110" stroke="#5B7DA3" stroke-width="2" />
+            <line x1="330" y1="110" x2="380" y2="110" stroke="#5B7DA3" stroke-width="2" />
+            <line x1="260" y1="132" x2="260" y2="158" stroke="#5B7DA3" stroke-width="2" />
+            <g class="topo-node" data-key="staff">
+              <rect x="20" y="86" width="120" height="58" rx="12" fill="#0EB47F" stroke="#fff" stroke-width="1" />
+              <text x="80" y="107" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">VLAN 20 STAFF</text>
+              <text x="80" y="123" text-anchor="middle" fill="#DFF7ED" font-size="10">192.168.20.0/24</text>
+            </g>
+            <g class="topo-node" data-key="clients">
+              <rect x="380" y="86" width="120" height="58" rx="12" fill="#2E7CF6" stroke="#fff" stroke-width="1" />
+              <text x="440" y="107" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">VLAN 10 CLIENTS</text>
+              <text x="440" y="123" text-anchor="middle" fill="#D8E8FF" font-size="10">192.168.10.0/24</text>
+            </g>
+            <g class="topo-node" data-key="atm">
+              <rect x="190" y="158" width="140" height="58" rx="12" fill="#E11D48" stroke="#fff" stroke-width="1" />
+              <text x="260" y="179" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">VLAN 30 ATM / GAB</text>
+              <text x="260" y="195" text-anchor="middle" fill="#FFE1E8" font-size="10">192.168.30.0/24 • Isolé</text>
+            </g>
+            <g class="topo-node" data-key="srv">
+              <rect x="190" y="230" width="140" height="54" rx="12" fill="#0B2440" stroke="#C6A15B" stroke-width="1.5" />
+              <text x="260" y="251" text-anchor="middle" fill="#EACD8E" font-size="12" font-weight="800">SERVERS • MGMT</text>
+              <text x="260" y="266" text-anchor="middle" fill="#9AB0C8" font-size="10">SSH only • ACL deny</text>
+            </g>
+            <line x1="260" y1="216" x2="260" y2="230" stroke="#C6A15B" stroke-width="2" />
+          </svg>
+          <div id="topoDetail"><strong>VLAN 10 — Clients :</strong> <span data-fr="Wi-Fi invité isolé, ACL deny vers VLAN staff & ATM, DHCP dédié, débit limité." data-en="Isolated guest Wi-Fi, ACL deny to staff & ATM VLANs, dedicated DHCP, rate-limited.">Wi-Fi invité isolé, ACL deny vers VLAN staff & ATM, DHCP dédié, débit limité.</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="proj-card reveal">
+          <h3><i class="fa-solid fa-shield-halved"></i><span data-fr="Objectifs de sécurisation" data-en="Hardening objectives">Objectifs de sécurisation</span></h3>
+          <ul class="check-list">
+            <li><i class="fa-solid fa-circle-check"></i><span data-fr="Segmentation stricte : clients / personnel / distributeurs automatiques sur VLAN distincts." data-en="Strict segmentation: customers / staff / ATMs on separate VLANs.">Segmentation stricte : clients / personnel / distributeurs automatiques sur VLAN distincts.</span></li>
+            <li><i class="fa-solid fa-circle-check"></i><span data-fr="Routage inter-VLAN contrôlé par ACL : seul le trafic légitime traverse le routeur." data-en="ACL-controlled inter-VLAN routing: only legitimate traffic crosses the router.">Routage inter-VLAN contrôlé par ACL : seul le trafic légitime traverse le routeur.</span></li>
+            <li><i class="fa-solid fa-circle-check"></i><span data-fr="DHCP centralisé + NAT pour l'accès Internet sortant sécurisé." data-en="Centralized DHCP + NAT for secure outbound Internet access.">DHCP centralisé + NAT pour l'accès Internet sortant sécurisé.</span></li>
+            <li><i class="fa-solid fa-circle-check"></i><span data-fr="Administration SSH uniquement (Telnet désactivé), mots de passe chiffrés, banner MOTD." data-en="SSH-only administration (Telnet disabled), encrypted passwords, MOTD banner.">Administration SSH uniquement (Telnet désactivé), mots de passe chiffrés, banner MOTD.</span></li>
+          </ul>
+          <div class="codebox">
+            <div class="code-head"><span>IOS — EXTRAIT CONFIG</span><button id="copyConfig"><i class="fa-solid fa-copy"></i> Copy</button></div>
+            <pre id="configCode">! VLANs
+vlan 10 name CLIENTS
+vlan 20 name STAFF
+vlan 30 name ATM
+
+! Inter-VLAN
+interface g0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+
+! DHCP
+ip dhcp pool VLAN10
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+
+! NAT + ACL + SSH
+access-list 100 deny ip 192.168.10.0 0.0.0.255 192.168.30.0 0.0.0.255
+ip nat inside source list 10 interface g0/1 overload
+line vty 0 4
+ transport input ssh
+ login local</pre>
+          </div>
+        </div>
+        <div class="proj-card reveal" style="margin-top:16px;display:flex;gap:14px;align-items:center">
+          <div style="width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,#EACD8E,#C6A15B);display:grid;place-items:center;color:#071B2E;font-size:24px;flex-shrink:0"><i class="fa-solid fa-award"></i></div>
+          <div style="font-size:14px"><strong style="color:#fff" data-fr="Pourquoi ce projet compte pour la banque ?" data-en="Why does this project matter for banking?">Pourquoi ce projet compte pour la banque ?</strong><br><span style="color:#9AB0C8" data-fr="Il relie support e-banking et réseau : isoler les flux sensibles (GAB, staff) tout en gardant une expérience client fluide et conforme." data-en="It bridges e-banking support and networking: isolating sensitive flows (ATMs, staff) while keeping a smooth, compliant customer experience.">Il relie support e-banking et réseau : isoler les flux sensibles (GAB, staff) tout en gardant une expérience client fluide et conforme.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="kicker"><i class="fa-solid fa-paper-plane"></i> 05 — Contact</span>
+      <h2 data-fr="Disponible immédiatement" data-en="Available immediately">Disponible immédiatement</h2>
+      <p data-fr="Basé à Ajman, UAE • Employment visa • Nationalité camerounaise • Né le 16/01/1998. Réponse sous 24h." data-en="Based in Ajman, UAE • Employment visa • Cameroonian • Born 16/01/1998. Reply within 24h.">Basé à Ajman, UAE • Employment visa • Nationalité camerounaise • Né le 16/01/1998. Réponse sous 24h.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="reveal">
+        <div class="card pad">
+          <div class="contact-item"><i class="fa-solid fa-envelope"></i><div><small>Email</small><strong>ondoaf5@gmail.com</strong></div></div>
+          <div class="contact-item">
+            <i class="fa-solid fa-phone"></i>
+            <div><small data-fr="Téléphone / WhatsApp" data-en="Phone / WhatsApp">Téléphone / WhatsApp</small><strong>+971 541487269</strong></div>
+            <a href="https://wa.me/971541487269?text=" class="wa-link" target="_blank" title="WhatsApp API" style="margin-left:auto;width:40px;height:40px;border-radius:10px;background:#25D366;color:#fff;display:grid;place-items:center;flex-shrink:0"><i class="fa-brands fa-whatsapp"></i></a>
+          </div>
+          <div class="contact-item"><i class="fa-solid fa-location-dot"></i><div><small data-fr="Localisation" data-en="Location">Localisation</small><strong>Ajman, UAE</strong></div></div>
+          <div class="avail-box">
+            <i class="fa-solid fa-circle-check"></i>
+            <div>
+              <strong data-fr="Disponibilité immédiate" data-en="Immediate availability">Disponibilité immédiate</strong>
+              <p style="font-size:13.5px;color:#CBD7E8;margin-top:4px" data-fr="Employment visa • Disponibilité immédiate • Ouvert aux postes Digital Banking Support, E-banking Officer, Customer Onboarding, IT Support bancaire aux UAE." data-en="Employment visa • Immediately available • Open to Digital Banking Support, E-banking Officer, Customer Onboarding, Banking IT Support roles in the UAE.">Employment visa • Disponibilité immédiate • Ouvert aux postes Digital Banking Support, E-banking Officer, Customer Onboarding, IT Support bancaire aux UAE.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card pad reveal">
+        <h3 style="color:var(--navy);margin-bottom:14px" data-fr="Envoyer un message" data-en="Send a message">Envoyer un message</h3>
+        <form id="contactForm" novalidate>
+          <div class="row">
+            <div class="field" id="f-name"><label data-fr="Nom complet *" data-en="Full name *">Nom complet *</label><input type="text" id="inName" placeholder="Ex : Recruteur UAE"><div class="err" data-fr="Veuillez saisir votre nom." data-en="Please enter your name.">Veuillez saisir votre nom.</div></div>
+            <div class="field" id="f-email"><label>Email *</label><input type="email" id="inEmail" placeholder="vous@entreprise.com"><div class="err" data-fr="Email invalide." data-en="Invalid email.">Email invalide.</div></div>
+          </div>
+          <div class="field">
+            <label data-fr="Sujet" data-en="Subject">Sujet</label>
+            <select id="inSubject">
+              <option data-fr="Opportunité — Digital Banking Support" data-en="Opportunity — Digital Banking Support">Opportunité — Digital Banking Support</option>
+              <option>E-banking / Onboarding</option>
+              <option>IT Support / Network</option>
+              <option data-fr="Autre demande" data-en="Other request">Autre demande</option>
+            </select>
+          </div>
+          <div class="field" id="f-msg"><label>Message *</label><textarea id="inMsg" rows="5" placeholder="Bonjour Jean Pierre, ..."></textarea><div class="err" data-fr="Message de 10 caractères minimum." data-en="Message 10 characters minimum.">Message de 10 caractères minimum.</div></div>
+          <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center"><i class="fa-solid fa-paper-plane"></i><span data-fr="Envoyer par Email (API)" data-en="Send via Email (API)">Envoyer par Email (API)</span></button>
+          <button type="button" id="btnWa" class="btn" style="width:100%;justify-content:center;margin-top:10px;background:#25D366;color:#fff;box-shadow:0 8px 20px rgba(37,211,102,.25)"><i class="fa-brands fa-whatsapp"></i> <span data-fr="Ou ouvrir WhatsApp avec ce message" data-en="Or open WhatsApp with this message">Ou ouvrir WhatsApp avec ce message</span></button>
+          <p style="font-size:12.5px;color:var(--muted);margin-top:10px;text-align:center" data-fr="Envoi direct et sécurisé via API vers ondoaf5@gmail.com. Aucun logiciel mail requis." data-en="Direct & secure API delivery to ondoaf5@gmail.com. No mail app needed.">Envoi direct et sécurisé via API vers ondoaf5@gmail.com. Aucun logiciel mail requis.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div><div class="foot-brand">JEAN PIERRE FABRICE ONDOA TSYA</div><div>Digital Banking Support • Ajman, UAE • © <span id="year"></span></div></div>
+      <div class="socials">
+        <a href="mailto:ondoaf5@gmail.com" title="Email"><i class="fa-solid fa-envelope"></i></a>
+        <a href="tel:+971541487269" title="Phone"><i class="fa-solid fa-phone"></i></a>
+        <a href="https://wa.me/971541487269?text=" class="wa-link" target="_blank" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+        <a href="#home" title="Top"><i class="fa-solid fa-arrow-up"></i></a>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <span>KYC ALISSON • 22/02/2026 • Camerounais • Né le 16/01/1998</span>
+      <span>FR / EN • Employment Visa • Immediate availability</span>
+    </div>
+  </div>
+</footer>
+
+<button id="toTop"><i class="fa-solid fa-arrow-up"></i></button>
+<div id="toast"><i class="fa-solid fa-circle-check"></i><span id="toastMsg">Copié !</span></div>
+
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loader').classList.add('hide'), 700);
+  document.querySelectorAll('.exp-card.open .exp-body').forEach(b => b.style.maxHeight = b.scrollHeight + 'px');
+});
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// Mobile menu
+const burger = document.getElementById('burger'), mobileMenu = document.getElementById('mobileMenu');
+burger.addEventListener('click', () => mobileMenu.classList.add('open'));
+document.getElementById('closeMenu').addEventListener('click', () => mobileMenu.classList.remove('open'));
+mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
+
+// Scrollspy & ToTop
+const links = [...document.querySelectorAll('.nav-links a')];
+const secs = ['home','profile','experience','education','project','contact'].map(id => document.getElementById(id));
+window.addEventListener('scroll', () => {
+  let cur = 'home';
+  secs.forEach(s => { if (s && window.scrollY >= s.offsetTop - 160) cur = s.id; });
+  links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + cur));
+  document.getElementById('toTop').classList.toggle('show', window.scrollY > 600);
+});
+document.getElementById('toTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+// Reveal & Progress bars
+const io = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) {
+    e.target.classList.add('visible');
+    e.target.querySelectorAll('.progress span').forEach(p => p.style.width = p.dataset.w);
+    if (e.target.classList.contains('progress')) e.target.querySelector('span').style.width = e.target.querySelector('span').dataset.w;
+    io.unobserve(e.target);
+  }
+}), { threshold: 0.15 });
+document.querySelectorAll('.reveal, .progress').forEach(el => io.observe(el));
+
+// Counters
+const cio = new IntersectionObserver(entries => entries.forEach(e => {
+  if (!e.isIntersecting) return;
+  const el = e.target, target = +el.dataset.target;
+  let c = 0;
+  const step = Math.max(1, Math.round(target / 60));
+  const t = setInterval(() => {
+    c += step;
+    if (c >= target) { c = target; clearInterval(t); }
+    el.textContent = c;
+  }, 30);
+  cio.unobserve(el);
+}), { threshold: 0.5 });
+document.querySelectorAll('.counter').forEach(c => cio.observe(c));
+
+// Experience accordion
+document.querySelectorAll('.exp-top').forEach(top => top.addEventListener('click', () => {
+  const card = top.closest('.exp-card'), body = card.querySelector('.exp-body');
+  const open = card.classList.toggle('open');
+  body.style.maxHeight = open ? body.scrollHeight + 'px' : '0';
+}));
+
+// Filters
+document.querySelectorAll('.filter-btn').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const f = btn.dataset.filter;
+  document.querySelectorAll('.exp-card').forEach(c => {
+    const show = f === 'all' || c.dataset.cat === f;
+    c.style.display = show ? '' : 'none';
+    if (show) c.classList.add('visible');
+  });
+}));
+
+// i18n + WhatsApp dynamic links
+let lang = 'fr';
+const btnFR = document.getElementById('btnFR'), btnEN = document.getElementById('btnEN');
+const waLinks = document.querySelectorAll('.wa-link');
+
+function updateWaLinks() {
+  const text = lang === 'fr'
+    ? 'Bonjour Jean Pierre, je vous contacte suite à votre portfolio (Digital Banking Support).'
+    : 'Hello Jean Pierre, I am reaching out regarding your portfolio (Digital Banking Support).';
+  const url = 'https://wa.me/971541487269?text=' + encodeURIComponent(text);
+  waLinks.forEach(a => a.setAttribute('href', url));
+}
+
+function setLang(l) {
+  lang = l;
+  btnFR.classList.toggle('active', l === 'fr');
+  btnEN.classList.toggle('active', l === 'en');
+  document.documentElement.lang = l;
+  document.querySelectorAll('[data-fr]').forEach(el => { el.innerHTML = el.dataset[l === 'fr' ? 'fr' : 'en']; });
+  updateWaLinks();
+  const activeNode = document.querySelector('.topo-node.active');
+  if (activeNode) activeNode.click();
+  toast(l === 'fr' ? 'Langue : Français' : 'Language: English');
+}
+btnFR.addEventListener('click', () => setLang('fr'));
+btnEN.addEventListener('click', () => setLang('en'));
+updateWaLinks();
+
+// Toast & Copy
+function toast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('show'), 2800);
+}
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', e => {
+  e.stopPropagation();
+  navigator.clipboard.writeText(b.dataset.copy).then(() => toast((lang === 'fr' ? 'Copié : ' : 'Copied: ') + b.dataset.copy));
+}));
+document.getElementById('copyConfig').addEventListener('click', () => {
+  navigator.clipboard.writeText(document.getElementById('configCode').innerText)
+    .then(() => toast(lang === 'fr' ? 'Configuration copiée !' : 'Config copied!'));
+});
+
+// Topology interactivity
+const topoInfo = {
+  wan: { t: 'WAN / Internet — NAT & Filtrage', d_fr: "NAT overload vers l'extérieur, ACL d'entrée anti-spoofing, inspection du trafic sortant staff uniquement.", d_en: "Overload NAT outward, anti-spoofing inbound ACL, staff-only outbound inspection." },
+  router: { t: 'Router Core — Inter-VLAN • DHCP • SSH', d_fr: "Sous-interfaces 802.1Q, pools DHCP par VLAN, SSHv2 + login local, Telnet désactivé.", d_en: "802.1Q sub-interfaces, per-VLAN DHCP pools, SSHv2 + local login, Telnet disabled." },
+  staff: { t: 'VLAN 20 — Staff : 192.168.20.0/24', d_fr: "Accès applicatif banque, imprimantes, ACL allow vers serveurs, deny vers ATM.", d_en: "Bank apps access, printers, ACL allow to servers, deny to ATM." },
+  clients: { t: 'VLAN 10 — Clients : 192.168.10.0/24', d_fr: "Wi-Fi invité isolé, ACL deny vers VLAN staff & ATM, DHCP dédié, débit limité.", d_en: "Isolated guest Wi-Fi, ACL deny to staff & ATM VLANs, dedicated DHCP, rate-limited." },
+  atm: { t: 'VLAN 30 — ATM / GAB : 192.168.30.0/24', d_fr: "Zone ultra-sensible isolée, trafic chiffré vers Datacenter, aucune route vers Wi-Fi clients.", d_en: "Isolated ultra-sensitive zone, encrypted traffic to Datacenter, no route to client Wi-Fi." },
+  srv: { t: 'Serveurs & Management', d_fr: "Accès SSH depuis VLAN staff uniquement, ACL stricte, journalisation des accès.", d_en: "SSH access from staff VLAN only, strict ACL, access logging." }
+};
+const detail = document.getElementById('topoDetail');
+document.querySelectorAll('.topo-node').forEach(n => n.addEventListener('click', () => {
+  document.querySelectorAll('.topo-node').forEach(x => x.classList.remove('active'));
+  n.classList.add('active');
+  const info = topoInfo[n.dataset.key];
+  detail.innerHTML = '<strong>' + info.t + ' :</strong> ' + (lang === 'fr' ? info.d_fr : info.d_en);
+}));
+document.querySelectorAll('#techPills span').forEach(p => p.addEventListener('click', () => {
+  document.querySelectorAll('#techPills span').forEach(x => x.classList.remove('active'));
+  p.classList.add('active');
+  toast(p.textContent + ' — ' + (lang === 'fr' ? 'module clé du projet' : 'key project module'));
+}));
+
+// 📧 API Email : Envoi direct dans la boîte (FormSubmit AJAX) + Fallback
+const form = document.getElementById('contactForm');
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = document.getElementById('inName').value.trim();
+  const email = document.getElementById('inEmail').value.trim();
+  const msg = document.getElementById('inMsg').value.trim();
+  const subj = document.getElementById('inSubject').value;
+
+  let ok = true;
+  document.getElementById('f-name').classList.toggle('error', name.length < 2);
+  if (name.length < 2) ok = false;
+  const emOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  document.getElementById('f-email').classList.toggle('error', !emOk);
+  if (!emOk) ok = false;
+  document.getElementById('f-msg').classList.toggle('error', msg.length < 10);
+  if (msg.length < 10) ok = false;
+
+  if (!ok) { toast(lang === 'fr' ? 'Veuillez corriger les champs.' : 'Please fix the fields.'); return; }
+
+  const btn = form.querySelector('button[type="submit"]');
+  const originalHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + (lang === 'fr' ? 'Envoi en cours...' : 'Sending...');
+
+  try {
+    const res = await fetch('https://formsubmit.co/ajax/ondoaf5@gmail.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        name: name,
+        email: email,
+        _replyto: email,
+        subject: subj + ' — ' + name,
+        message: msg,
+        _captcha: 'false',
+        _template: 'table'
+      })
+    });
+    if (!res.ok) throw new Error('API Error');
+    toast(lang === 'fr' ? '✅ Message reçu directement dans ma boîte mail !' : '✅ Message delivered straight to my inbox!');
+    form.reset();
+  } catch (err) {
+    const body = encodeURIComponent('Bonjour Jean Pierre,\n\n' + msg + '\n\n— ' + name + ' (' + email + ')');
+    window.location.href = 'mailto:ondoaf5@gmail.com?subject=' + encodeURIComponent(subj + ' — ' + name) + '&body=' + body;
+    toast(lang === 'fr' ? 'Redirection vers votre messagerie...' : 'Fallback to mail app...');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = originalHtml;
+  }
+});
+
+// 💬 API WhatsApp : wa.me avec message pré-rempli dynamique depuis le formulaire
+document.getElementById('btnWa').addEventListener('click', () => {
+  const name = document.getElementById('inName').value.trim() || (lang === 'fr' ? 'Un recruteur' : 'A recruiter');
+  const subj = document.getElementById('inSubject').value;
+  const msg = document.getElementById('inMsg').value.trim() || (lang === 'fr' ? 'Je souhaite échanger avec vous concernant une opportunité.' : 'I would like to connect regarding an opportunity.');
+  const text = `*${subj}*\n\n${msg}\n\n— ${name}`;
+  window.open('https://wa.me/971541487269?text=' + encodeURIComponent(text), '_blank');
+  toast(lang === 'fr' ? 'WhatsApp ouvert avec votre message !' : 'WhatsApp opened with your message!');
+});
+</script>
+</body>
+</html>
